@@ -1,12 +1,22 @@
-on: push
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+
 jobs:
-  upload:
+  deploy:
+    name: Deploy via FTP
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Get latest code
+        uses: actions/checkout@v4
+
+      - name: Sync files to InfinityFree
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftpupload.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /elegancesalon.ifree.page/htdocs/
+          server-dir: /htdocs/
