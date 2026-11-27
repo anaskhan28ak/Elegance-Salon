@@ -1,0 +1,12 @@
+on: push
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.if0_43552702}}
+          password: ${{ secrets.EleganceSalon}}
+          server-dir: /htdocs/
