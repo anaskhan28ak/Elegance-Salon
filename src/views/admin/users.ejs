@@ -1,0 +1,71 @@
+<%- include('../partials/admin-header') %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>Manage Users</h4>
+        <small>Admin has full access to create, edit, deactivate, and reset passwords</small>
+    </div>
+    <a href="users.php" class="btn btn-pink btn-sm">New User</a>
+</div>
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-header"><%= edit ? 'Edit User' : 'Add User' %></div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="id" value="<%= edit ? edit.id : '' %>">
+                    <input name="full_name" class="form-control mb-2" placeholder="Full Name" value="<%= edit ? edit.full_name : '' %>" required>
+                    <input name="email" type="email" class="form-control mb-2" placeholder="Email" value="<%= edit ? edit.email : '' %>" required>
+                    <input name="phone" class="form-control mb-2" placeholder="Phone" value="<%= edit ? (edit.phone || '') : '' %>">
+                    <input name="password" type="password" class="form-control mb-2" placeholder="<%= edit ? 'New Password (optional)' : 'Password default: password' %>">
+                    <select name="gender" class="form-select mb-2">
+                        <% ['female', 'male', 'other'].forEach(function(g) { %>
+                            <option value="<%= g %>" <%= (edit && edit.gender === g) ? 'selected' : '' %>><%= g.charAt(0).toUpperCase() + g.slice(1) %></option>
+                        <% }) %>
+                    </select>
+                    <select name="role" class="form-select mb-2">
+                        <% ['user', 'customer', 'stylist', 'receptionist', 'admin'].forEach(function(r) { %>
+                            <option value="<%= r %>" <%= (edit && edit.role === r) ? 'selected' : '' %>><%= r.charAt(0).toUpperCase() + r.slice(1) %></option>
+                        <% }) %>
+                    </select>
+                    <label class="form-check mb-3"><input type="checkbox" name="is_active" class="form-check-input" <%= (!edit || edit.is_active) ? 'checked' : '' %>> Active</label>
+                    <button class="btn btn-pink w-100">Save User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body p-0">
+                <div class="table-responsive-custom">
+                    <table class="table-custom">
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <% users.forEach(function(u) { %>
+                        <tr>
+                            <td>#<%= u.id %></td>
+                            <td><strong><%= u.full_name %></strong><div class="small text-muted"><%= u.phone || '-' %></div></td>
+                            <td><%= u.email %></td>
+                            <td><%= (u.role || 'customer').charAt(0).toUpperCase() + (u.role || 'customer').slice(1) %></td>
+                            <td><span class="badge bg-<%= u.is_active ? 'success' : 'secondary' %>"><%= u.is_active ? 'Active' : 'Inactive' %></span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="?edit=<%= u.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                    <form method="POST">
+                                        <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<%= u.id %>">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-x"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('../partials/admin-footer') %>

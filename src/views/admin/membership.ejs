@@ -1,0 +1,162 @@
+<%- include('../partials/admin-header') %>
+<%- alertHtml || '' %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>Membership Management</h4>
+        <small>Manage plans and review membership applications</small>
+    </div>
+    <a href="membership.php" class="btn btn-pink btn-sm">New Plan</a>
+</div>
+
+<% if (pendingAppCount > 0) { %>
+<div class="card-custom mb-4 border-warning">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-inbox-fill text-warning"></i> Pending Applications</span>
+        <span class="badge bg-warning text-dark"><%= pendingAppCount %> waiting</span>
+    </div>
+    <div class="card-body p-0 table-responsive">
+        <table class="table-custom mb-0">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Plan</th>
+                    <th>Payment</th>
+                    <th>Applied</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            <% applications.forEach(function(app) { %>
+                <tr>
+                    <td>
+                        <strong><%= app.full_name %></strong><br>
+                        <small class="text-muted"><%= app.email %></small><br>
+                        <small class="text-muted"><%= app.phone || '-' %></small>
+                    </td>
+                    <td>
+                        <strong><%= app.plan_name %></strong><br>
+                        <small>Rs. <%= Number(app.price || 0).toLocaleString() %> / <%= Number(app.duration_months || 1) %> mo</small>
+                    </td>
+                    <td><%= (app.payment_method || 'cash').charAt(0).toUpperCase() + (app.payment_method || 'cash').slice(1) %></td>
+                    <td><small><%= app.created_at %></small></td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="approve_app">
+                                <input type="hidden" name="id" value="<%= app.id %>">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-lg"></i> Approve
+                                </button>
+                            </form>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="reject_app">
+                                <input type="hidden" name="id" value="<%= app.id %>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-lg"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+<% } else { %>
+<div class="alert alert-light border mb-4"><i class="bi bi-check-circle text-success"></i> No pending membership applications.</div>
+<% } %>
+
+<div class="card-custom mb-4">
+    <div class="card-header">Active Members (Recent)</div>
+    <div class="card-body p-0 table-responsive">
+        <% if (!activeMembers || activeMembers.length === 0) { %>
+            <p class="p-3 text-muted mb-0">No active memberships yet.</p>
+        <% } else { %>
+        <table class="table-custom mb-0">
+            <thead><tr><th>Member</th><th>Plan</th><th>Valid Until</th><th>Payment</th></tr></thead>
+            <tbody>
+            <% activeMembers.forEach(function(m) { %>
+                <tr>
+                    <td><%= m.full_name %><br><small class="text-muted"><%= m.email %></small></td>
+                    <td><%= m.plan_name %></td>
+                    <td><%= m.end_date %></td>
+                    <td><%= (m.payment_method || 'cash').charAt(0).toUpperCase() + (m.payment_method || 'cash').slice(1) %></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+        <% } %>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-header"><%= edit ? 'Edit Plan' : 'Add Plan' %></div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="id" value="<%= edit ? edit.id : '' %>">
+                    <label class="form-label">Plan Name</label>
+                    <input name="name" class="form-control mb-2" placeholder="Plan Name" value="<%= edit ? edit.name : '' %>" required>
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control mb-2" placeholder="Description"><%= edit ? (edit.description || '') : '' %></textarea>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Price (Rs.)</label>
+                            <input name="price" type="number" step="0.01" class="form-control mb-2" placeholder="Price" value="<%= edit ? edit.price : '' %>" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Duration (Months)</label>
+                            <input name="duration_months" type="number" class="form-control mb-2" placeholder="Months" value="<%= edit ? edit.duration_months : 1 %>">
+                        </div>
+                    </div>
+                    <label class="form-label">Features</label>
+                    <textarea name="features" class="form-control mb-2" placeholder="Features (comma separated)"><%= edit ? (edit.features || edit.benefits || '') : '' %></textarea>
+                    <label class="form-label">Discount (%)</label>
+                    <input name="discount_percent" type="number" step="0.01" class="form-control mb-2" placeholder="Discount %" value="<%= edit ? (edit.discount_percent || 0) : 0 %>">
+                    <label class="form-label">Offer Title</label>
+                    <input name="offer_title" class="form-control mb-2" placeholder="Offer Title" value="<%= edit ? (edit.offer_title || '') : '' %>">
+                    <label class="form-label">Offer Valid Until</label>
+                    <input name="offer_valid_until" type="date" class="form-control mb-2" value="<%= edit ? (edit.offer_valid_until || '') : '' %>">
+                    <label class="form-check mb-3"><input type="checkbox" name="is_active" class="form-check-input" <%= (!edit || edit.is_active) ? 'checked' : '' %>> Active</label>
+                    <button class="btn btn-pink w-100">Save Plan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-header">Membership Plans</div>
+            <div class="card-body p-0">
+                <div class="table-responsive-custom">
+                    <table class="table-custom">
+                        <thead><tr><th>Plan</th><th>Price</th><th>Discount</th><th>Offer</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <% plans.forEach(function(plan) { %>
+                            <tr>
+                                <td><strong><%= plan.name %></strong><div class="small text-muted"><%= plan.description || '' %></div></td>
+                                <td>Rs. <%= Number(plan.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></td>
+                                <td><%= plan.discount_percent %>%</td>
+                                <td><%= plan.offer_title || '-' %></td>
+                                <td><span class="badge bg-<%= plan.is_active ? 'success' : 'secondary' %>"><%= plan.is_active ? 'Active' : 'Inactive' %></span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="?edit=<%= plan.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST">
+                                            <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<%= plan.id %>">
+                                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

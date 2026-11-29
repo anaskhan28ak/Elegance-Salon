@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - Elegance Salon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root { --pink: var(--theme-primary); --pink-dark: var(--theme-primary-dark); --ink: #1d1d24; }
+        body { font-family:'Segoe UI',sans-serif; background:#f8f9fa; }
+        .navbar { background:rgba(255,255,255,.96); box-shadow:0 2px 20px rgba(0,0,0,.08); padding:15px 0; }
+        .navbar-brand { font-size:1.8rem; font-weight:700; color:var(--pink); }
+        .nav-link { font-weight:500; color:#333; margin:0 10px; }
+        .nav-link:hover,.nav-link.active { color:var(--pink); }
+        .page-head { margin-top:82px; padding:42px 0; background: var(--theme-hero-bg); }
+        .category-btn.active { background:var(--theme-primary); color:white; border-color:var(--theme-primary); }
+        .service-card { height:100%; background:var(--theme-card-bg); border:1px solid var(--theme-border); border-radius:16px; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,.05); display:flex; flex-direction:column; transition:transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+        .service-card:hover { transform:translateY(-4px); box-shadow:0 16px 38px rgba(0,0,0,.1); }
+        .service-card img { width:100%; aspect-ratio:4 / 3; height:auto; object-fit:cover; object-position:center 20%; background:var(--theme-section-bg); display:block; }
+        .service-card .body { padding:20px; display:flex; flex-direction:column; flex:1; }
+        .service-card p { color:var(--theme-text-muted); min-height:44px; font-size:0.92rem; }
+        .price { color:var(--pink); font-size:1.25rem; font-weight:700; }
+        .footer { background:#1a1a2e; color:white; padding:35px 0; margin-top:40px; }
+    </style>
+    <%- include('../partials/theme-styles') %>
+</head>
+<body class="theme-<%= selected_theme %>">
+<%- include('../partials/navbar') %>
+
+<section class="page-head">
+    <div class="container text-center">
+        <h1 class="fw-bold" style="color: #fff;">Service Catalog</h1>
+        <p class="text-white-50 mb-0">Browse services for your selected salon profile.</p>
+    </div>
+</section>
+
+<main class="container py-4">
+    <div id="categoryContainer" class="d-flex flex-wrap justify-content-center gap-2 mb-4"></div>
+    <div id="servicesContainer" class="row g-4"></div>
+</main>
+
+<%- include('../partials/footer') %>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(function () {
+    let currentGender = '<%= selected_theme %>';
+
+    function money(value) {
+        return 'Rs. ' + Number(value || 0).toLocaleString();
+    }
+
+    function loadCategories(gender) {
+        $.getJSON('/backend/api/service-categories.php', { gender }, function(data) {
+            let html = '<button class="btn btn-outline-secondary category-btn active" data-category="all">All</button>';
+            data.forEach(c => html += `<button class="btn btn-outline-secondary category-btn" data-category="${escHtml(c.name)}">${escHtml(c.name)}</button>`);
+            $('#categoryContainer').html(html);
+        });
+    }
+
+    function loadServices(gender, category = 'all') {
+        $('#servicesContainer').html('<div class="col-12 text-center py-5">Loading...</div>');
+        $.getJSON('/backend/api/services.php', { gender, category: category }, function(data) {
+            if (!data.length) {
+                $('#servicesContainer').html('<div class="col-12 text-center py-5">No services found.</div>');
+                return;
+            }
+            let html = '';
+            const defaultSvcImg = gender === 'male' ? '/assets/images/hero_men_salon_1795945037809.jpg' : '/assets/images/hero_women_salon_1795945037737.jpg';
+            data.forEach(s => {
+                const genderLabel = (s.gender_category || 'unisex').charAt(0).toUpperCase() + (s.gender_category || 'unisex').slice(1);
+                html += `
+                    <div class="col-md-6 col-xl-4">
+                        <div class="service-card">
+                            <img src="${escHtml(s.image || defaultSvcImg)}" alt="${escHtml(s.name)}" referrerpolicy="no-referrer" onerror="window.onImgErr(this, '${escHtml(s.name)}')">
+                            <div class="body">
+                                <div class="small text-muted mb-1">${escHtml(s.category || 'Salon Service')} &middot; ${escHtml(genderLabel)}</div>
+                                <h5 class="fw-bold mb-2" style="color: var(--theme-text);">${escHtml(s.name)}</h5>
+                                <p style="color: var(--theme-text-muted);">${escHtml(s.description || '')}</p>
+                                <div class="small text-muted mb-1"><i class="bi bi-person-badge"></i> ${escHtml(s.staff_role || 'Salon Expert')}</div>
+                                <div class="small text-muted mb-3"><i class="bi bi-box"></i> ${escHtml(s.products_used || 'Professional products')}</div>
+                                <div class="mt-auto d-flex justify-content-between align-items-center pt-2" style="border-top:1px solid var(--theme-border);">
+                                    <span class="price">${money(s.price)}</span>
+                                    <span class="text-muted small"><i class="bi bi-clock"></i> ${s.duration || 30} min</span>
+                                </div>
+                                <a href="book-appointment.php?service=${s.id}" class="btn btn-sm btn-theme mt-3" style="border-radius:50px;">Book Now</a>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            $('#servicesContainer').html(html);
+        });
+    }
+
+    $(document).on('click', '.category-btn', function() {
+        $('.category-btn').removeClass('active');
+        $(this).addClass('active');
+        loadServices(currentGender, $(this).data('category'));
+    });
+
+    loadCategories(currentGender);
+    loadServices(currentGender);
+});
+</script>
+</body>
+</html>

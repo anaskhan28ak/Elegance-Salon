@@ -1,0 +1,239 @@
+<%- include('../partials/admin-header') %>
+<%
+function formatTime12(t) {
+    if (!t) return '-';
+    const parts = String(t).split(':');
+    const hr = parseInt(parts[0] || '0', 10);
+    const min = (parts[1] || '00').padStart(2, '0');
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    const h12 = (hr % 12) || 12;
+    return String(h12).padStart(2, '0') + ':' + min + ' ' + ampm;
+}
+function formatDateTimeShort(d) {
+    if (!d) return '-';
+    const dt = new Date(String(d).replace(' ', 'T'));
+    if (isNaN(dt.getTime())) return String(d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit' }) + ', ' +
+        dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+%>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>📊 Dashboard</h4>
+        <small>Welcome back, <%= user_name %>! Here's your salon overview.</small>
+    </div>
+    <div class="actions">
+        <span class="text-muted" style="font-size:13px; white-space:nowrap;">
+            <i class="bi bi-calendar3"></i> <%= today_label %>
+        </span>
+        <a href="../pages/index.php" class="btn btn-pink btn-sm">
+            <i class="bi bi-house-door"></i> Back to Home Page
+        </a>
+        <button class="btn-icon" onclick="location.reload()" title="Refresh">
+            <i class="bi bi-arrow-clockwise"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 g-md-4">
+    <div class="col-6 col-xl-3 col-lg-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">Total Users</div>
+                    <div class="number"><%= Number(totalUsers || 0).toLocaleString() %></div>
+                    <div class="trend up"><i class="bi bi-check-circle"></i> <%= Number(activeUsers || 0) %> active</div>
+                </div>
+                <div class="icon pink"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3 col-lg-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">Appointments</div>
+                    <div class="number"><%= Number(totalAppointments || 0).toLocaleString() %></div>
+                    <div class="trend up"><i class="bi bi-calendar2-check"></i> <%= Number(confirmedAppointments || 0) %> confirmed/done</div>
+                </div>
+                <div class="icon blue"><i class="bi bi-calendar-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3 col-lg-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">Revenue</div>
+                    <div class="number">Rs. <%= Number(totalRevenue || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) %></div>
+                    <div class="trend up"><i class="bi bi-receipt"></i> <%= Number(paidInvoices || 0) %> paid invoices</div>
+                </div>
+                <div class="icon green"><i class="bi bi-cash-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3 col-lg-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="label">Services</div>
+                    <div class="number"><%= Number(totalServices || 0).toLocaleString() %></div>
+                    <div class="trend up"><i class="bi bi-scissors"></i> <%= Number(activeServices || 0) %> active</div>
+                </div>
+                <div class="icon orange"><i class="bi bi-scissors"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Row -->
+<div class="row g-3 g-md-4 mt-1">
+    <div class="col-6 col-md-3">
+        <a href="appointments.php?status=pending" class="text-decoration-none">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Pending</div>
+                    <div class="number" style="font-size:20px;"><%= pendingAppointments %></div>
+                </div>
+                <i class="bi bi-clock-history" style="font-size:24px;color:#ff6b8b;"></i>
+            </div>
+        </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="inventory.php" class="text-decoration-none">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Low Stock</div>
+                    <div class="number" style="font-size:20px;color:#f57c00;"><%= lowStock %></div>
+                </div>
+                <i class="bi bi-exclamation-triangle-fill" style="font-size:24px;color:#f57c00;"></i>
+            </div>
+        </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="staff.php" class="text-decoration-none">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Staff</div>
+                    <div class="number" style="font-size:20px;"><%= totalStaff %></div>
+                </div>
+                <i class="bi bi-person-badge" style="font-size:24px;color:#7b1fa2;"></i>
+            </div>
+        </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="gallery.php" class="text-decoration-none">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="label">Gallery</div>
+                        <div class="number" style="font-size:20px;">Manage</div>
+                    </div>
+                    <i class="bi bi-images" style="font-size:24px;color:#1565c0;"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Today's Appointments -->
+<div class="row mt-3 mt-md-4">
+    <div class="col-12">
+        <div class="card-custom">
+            <div class="card-header">
+                <span><i class="bi bi-calendar-event me-2"></i> Today's Appointments</span>
+                <a href="appointments.php" class="btn btn-sm btn-outline-pink">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive-custom">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Customer</th>
+                                <th class="d-none d-sm-table-cell">Service</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (todayAppointments && todayAppointments.length > 0) { %>
+                                <% todayAppointments.forEach(function(apt) { %>
+                                <tr>
+                                    <td><strong><%= formatTime12(apt.appointment_time) %></strong></td>
+                                    <td><%= apt.customer %></td>
+                                    <td class="d-none d-sm-table-cell"><%= apt.service %></td>
+                                    <td><span class="badge-status <%= apt.status %>"><%= apt.status.charAt(0).toUpperCase() + apt.status.slice(1) %></span></td>
+                                    <td>
+                                        <div class="d-flex gap-1 flex-wrap">
+                                            <% if (apt.status === 'pending') { %>
+                                                <a href="update-status.php?id=<%= apt.id %>&status=confirmed" class="btn btn-sm btn-primary" title="Confirm"><i class="bi bi-check2"></i></a>
+                                            <% } %>
+                                            <% if (apt.status === 'pending' || apt.status === 'confirmed') { %>
+                                                <a href="update-status.php?id=<%= apt.id %>&status=completed" class="btn btn-sm btn-success" title="Complete"><i class="bi bi-check-all"></i></a>
+                                            <% } %>
+                                            <% if (apt.status !== 'cancelled' && apt.status !== 'completed') { %>
+                                                <a href="update-status.php?id=<%= apt.id %>&status=cancelled" class="btn btn-sm btn-danger" title="Cancel"><i class="bi bi-x"></i></a>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr><td colspan="5" class="text-center py-4 text-muted">🎉 No appointments scheduled for today</td></tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row mt-3 mt-md-4">
+    <div class="col-12">
+        <div class="card-custom">
+            <div class="card-header">
+                <span><i class="bi bi-clock-history me-2"></i> Recent Activity</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive-custom">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Activity</th>
+                                <th class="d-none d-sm-table-cell">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% recentActivities.forEach(function(activity) { %>
+                            <tr>
+                                <td><%= activity.user || 'Unknown' %></td>
+                                <td>
+                                    <% if (activity.type === 'appointment') { %>
+                                        Booked <strong><%= activity.service || 'service' %></strong>
+                                    <% } else { %>
+                                        Registered as new user
+                                    <% } %>
+                                </td>
+                                <td class="d-none d-sm-table-cell"><%= formatDateTimeShort(activity.created_at) %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

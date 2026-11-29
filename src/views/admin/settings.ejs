@@ -1,0 +1,36 @@
+<%- include('../partials/admin-header') %>
+<% if (saved) { %>
+    <div class="alert alert-success">Settings saved successfully.</div>
+<% } %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>System Settings</h4>
+        <small>Configure salon contact information and working hours</small>
+    </div>
+</div>
+
+<form method="POST" class="row g-4">
+    <div class="col-md-6">
+        <div class="card-custom">
+            <div class="card-header">Salon Information</div>
+            <div class="card-body">
+                <div class="mb-3"><label class="form-label">Salon Name</label><input name="salon_name" class="form-control" value="<%= settings.salon_name %>"></div>
+                <div class="mb-3"><label class="form-label">Address</label><input name="address" class="form-control" value="<%= settings.address %>"></div>
+                <div class="mb-3"><label class="form-label">Phone</label><input name="phone" class="form-control" value="<%= settings.phone %>"></div>
+                <div class="mb-3"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="<%= settings.email %>"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-custom">
+            <div class="card-header">Working Hours</div>
+            <div class="card-body">
+                <div class="mb-3"><label class="form-label">Weekdays</label><input name="weekday_hours" class="form-control" value="<%= settings.weekday_hours %>"></div>
+                <div class="mb-3"><label class="form-label">Sunday</label><input name="sunday_hours" class="form-control" value="<%= settings.sunday_hours %>"></div>
+                <button class="btn btn-pink" type="submit">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<%- include('../partials/admin-footer') %>

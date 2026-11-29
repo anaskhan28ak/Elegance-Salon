@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="index.php">
+            <i class="bi <%= theme_details.logo || 'bi-flower2' %>"></i> <%= brand_name %>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link <%= active_page === 'home' ? 'active' : '' %>" href="index.php">Home</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'services' ? 'active' : '' %>" href="services.php">Services</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'gallery' ? 'active' : '' %>" href="gallery.php">Gallery</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'book' ? 'active' : '' %>" href="book-appointment.php">Book</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'team' ? 'active' : '' %>" href="our-team.php">Team</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'membership' ? 'active' : '' %>" href="membership.php">Membership</a></li>
+                <li class="nav-item"><a class="nav-link <%= active_page === 'contact' ? 'active' : '' %>" href="contact.php">Contact</a></li>
+
+                <li class="nav-item ms-lg-2 my-2 my-lg-0">
+                    <a class="nav-salon-switch" href="welcome.php" title="Choose Elegance Barber or Elegance Salon">
+                        <i class="bi bi-grid-1x2-fill" style="color: var(--theme-primary);"></i>
+                        <span>Choose Salon</span>
+                    </a>
+                </li>
+
+                <% if (is_logged_in) { %>
+                    <li class="nav-item dropdown ms-lg-3">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background-color: var(--theme-card-bg); border-color: var(--theme-border);">
+                            <li><a class="dropdown-item" style="color: var(--theme-text);" href="profile.php"><i class="bi bi-person"></i> Profile</a></li>
+                            <li><a class="dropdown-item" style="color: var(--theme-text);" href="dashboard.php"><i class="bi bi-grid"></i> Dashboard</a></li>
+                            <% if (is_admin) { %>
+                                <li><hr class="dropdown-divider" style="border-color: var(--theme-border);"></li>
+                                <li><a class="dropdown-item" style="color: var(--theme-text);" href="../admin/index.php"><i class="bi bi-shield-lock"></i> Admin Panel</a></li>
+                            <% } %>
+                            <li><hr class="dropdown-divider" style="border-color: var(--theme-border);"></li>
+                            <li><a class="dropdown-item text-danger" href="logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                <% } else { %>
+                    <li class="nav-item ms-lg-2"><a class="nav-link" href="login.php"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+                    <li class="nav-item"><a class="btn btn-pink btn-signup ms-lg-2" href="signup.php" style="border-radius:50px;">Sign Up</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+</nav>

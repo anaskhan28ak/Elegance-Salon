@@ -1,0 +1,319 @@
+<style>
+    :root {
+        --theme-primary: <%= css_vars.primary %>;
+        --theme-primary-dark: <%= css_vars.secondary %>;
+        --theme-bg: <%= css_vars.bg %>;
+        --theme-body-bg: <%= css_vars.body_bg %>;
+        --theme-section-bg: <%= css_vars.section_bg %>;
+        --theme-card-bg: <%= css_vars.card_bg %>;
+        --theme-text: <%= css_vars.text %>;
+        --theme-text-muted: <%= css_vars.text_muted %>;
+        --theme-border: <%= css_vars.border %>;
+        --theme-card-border: <%- css_vars.card_border %>;
+        --theme-navbar-bg: <%= css_vars.navbar_bg %>;
+        --theme-hero-bg: <%- css_vars.hero_bg %>;
+        --theme-footer-bg: <%= css_vars.footer_bg %>;
+        --theme-accent: <%= css_vars.accent %>;
+        --theme-accent-secondary: <%= css_vars.accent_secondary %>;
+        --theme-btn-text: <%= css_vars.btn_text %>;
+        --theme-font-heading: <%- css_vars.font_heading %>;
+    }
+
+    body {
+        background-color: var(--theme-body-bg) !important;
+        color: var(--theme-text) !important;
+    }
+    body.theme-male {
+        font-family: 'Montserrat', sans-serif;
+        letter-spacing: 0.02em;
+    }
+    h1, h2, .section-title { text-wrap: balance; }
+    body.theme-male h1, body.theme-male h2, body.theme-male h3,
+    body.theme-male .section-title, body.theme-male .navbar-brand {
+        font-weight: 700 !important;
+        letter-spacing: 0.04em;
+    }
+    body.theme-female {
+        font-family: 'Montserrat', sans-serif;
+    }
+    body.theme-female h1, body.theme-female h2, body.theme-female .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 600;
+    }
+    .service-price, .price, .summary-total { font-variant-numeric: tabular-nums; }
+
+    .navbar {
+        background: var(--theme-navbar-bg) !important;
+        border-bottom: 1px solid var(--theme-border) !important;
+        backdrop-filter: blur(10px);
+    }
+    .navbar-brand {
+        color: var(--theme-primary) !important;
+        font-family: var(--theme-font-heading);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .navbar-brand i { color: var(--theme-primary) !important; }
+    .nav-link {
+        color: var(--theme-text) !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--theme-primary) !important; }
+    .navbar .btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    @media (min-width: 992px) {
+        .navbar-nav {
+            gap: 2px;
+            flex-wrap: nowrap;
+        }
+        .navbar-nav .nav-link {
+            margin: 0 4px !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+            font-size: 0.92rem;
+        }
+        .navbar-brand {
+            font-size: clamp(1.25rem, 1.45vw, 1.55rem) !important;
+        }
+        .navbar .btn-signup {
+            padding: 7px 16px !important;
+            font-size: 0.9rem;
+        }
+    }
+    @media (max-width: 991.98px) {
+        .navbar > .container {
+            flex-wrap: nowrap;
+        }
+        .navbar-brand {
+            font-size: clamp(1.15rem, 4.2vw, 1.4rem) !important;
+        }
+        .navbar-collapse {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--theme-navbar-bg);
+            border-bottom: 1px solid var(--theme-border);
+            padding: 12px 20px 18px;
+        }
+    }
+    body.theme-male .navbar-toggler { border-color: var(--theme-border); }
+    body.theme-male .navbar-toggler-icon { filter: invert(1); }
+
+    .theme-section { background: var(--theme-section-bg) !important; }
+    .text-theme-muted { color: var(--theme-text-muted) !important; }
+    body.theme-male .text-muted { color: var(--theme-text-muted) !important; }
+    .navbar .dropdown-menu {
+        background-color: var(--theme-card-bg) !important;
+        border-color: var(--theme-border) !important;
+    }
+    .navbar .dropdown-item {
+        color: var(--theme-text) !important;
+    }
+    .navbar .dropdown-item:hover, .navbar .dropdown-item:focus {
+        background-color: rgba(255, 107, 139, 0.12) !important;
+        color: var(--theme-primary) !important;
+    }
+    body.theme-male .navbar .dropdown-item:hover,
+    body.theme-male .navbar .dropdown-item:focus {
+        background-color: rgba(245, 199, 106, 0.14) !important;
+        color: var(--theme-primary) !important;
+    }
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--theme-text);
+        --bs-table-border-color: var(--theme-border);
+    }
+
+    .footer {
+        background-color: var(--theme-footer-bg) !important;
+        border-top: 1px solid var(--theme-border) !important;
+        color: rgba(255,255,255,0.85) !important;
+    }
+    .footer a { color: rgba(255,255,255,0.65) !important; }
+    .footer a:hover { color: var(--theme-primary) !important; }
+
+    .btn-pink, .btn-primary, .btn-theme {
+        background: var(--theme-primary) !important;
+        border-color: var(--theme-primary) !important;
+        color: var(--theme-btn-text) !important;
+    }
+    .btn-pink:hover, .btn-primary:hover, .btn-theme:hover {
+        background: var(--theme-primary-dark) !important;
+        border-color: var(--theme-primary-dark) !important;
+        color: var(--theme-btn-text) !important;
+    }
+
+    .form-control, .form-select {
+        background-color: var(--theme-card-bg);
+        color: var(--theme-text);
+        border-color: var(--theme-border);
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: var(--theme-card-bg);
+        color: var(--theme-text);
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 0.2rem rgba(245, 199, 106, 0.15);
+    }
+    body.theme-female .form-control:focus,
+    body.theme-female .form-select:focus {
+        box-shadow: 0 0 0 0.2rem rgba(255, 107, 139, 0.15);
+    }
+
+    .nav-salon-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 50px;
+        border: 1px solid var(--theme-border);
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--theme-text) !important;
+        text-decoration: none;
+        transition: 0.25s;
+    }
+    .nav-salon-switch:hover {
+        border-color: var(--theme-primary);
+        color: var(--theme-primary) !important;
+        background: rgba(0,0,0,0.03);
+    }
+    body.theme-male .nav-salon-switch:hover { background: rgba(255,255,255,0.06); }
+
+    .theme-icon-card {
+        background: var(--theme-card-bg);
+        border: var(--theme-card-border);
+        border-radius: 16px;
+        padding: 28px 20px;
+        text-align: center;
+        transition: 0.35s;
+        height: 100%;
+    }
+    .theme-icon-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+    }
+    .theme-icon-card i {
+        font-size: 2.2rem;
+        color: var(--theme-primary);
+        margin-bottom: 12px;
+        display: block;
+    }
+    .promo-card {
+        background: var(--theme-card-bg);
+        border: 1px solid var(--theme-border);
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .promo-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 36px rgba(0,0,0,0.12);
+    }
+    .promo-badge {
+        color: var(--theme-primary);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+</style>
+<script>
+window.escHtml = function(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+window.eleganceFallbackImg = function(label, theme) {
+    var isMale = (theme || '<%= selected_theme %>') === 'male';
+    var bg1 = isMale ? '#18181c' : '#fff5f7';
+    var bg2 = isMale ? '#26231d' : '#fce4ec';
+    var accent = isMale ? '#f5c76a' : '#e8436e';
+    var fg = isMale ? '#f5f5f5' : '#2c2233';
+    var cleanLabel = String(label || 'Elegance Salon').replace(/[<>&"']/g, '').slice(0, 32);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+        '<rect width="800" height="600" fill="url(#g)"/>' +
+        '<circle cx="400" cy="255" r="56" fill="none" stroke="' + accent + '" stroke-width="3" opacity="0.75"/>' +
+        '<path d="M380 235 L420 275 M420 235 L380 275" stroke="' + accent + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<text x="400" y="355" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="600" fill="' + fg + '">' + cleanLabel + '</text>' +
+        '<text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="' + accent + '">ELEGANCE SALON</text>' +
+        '</svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+};
+window.onImgErr = function(img, label) {
+    if (!img || img.dataset.fallbackApplied === '1') return;
+    img.dataset.fallbackApplied = '1';
+    img.src = window.eleganceFallbackImg(label || img.alt || 'Elegance Salon');
+};
+(function() {
+    var activeTheme = '<%= selected_theme %>';
+    try { localStorage.setItem('elegance_theme', activeTheme); } catch (e) {}
+
+    var authToken = '<%= typeof auth_token !== "undefined" ? auth_token : "" %>';
+    try {
+        if (authToken) sessionStorage.setItem('elegance_auth_token', authToken);
+        else authToken = sessionStorage.getItem('elegance_auth_token') || '';
+    } catch (e) {}
+    window.__eleganceAuthToken = authToken;
+
+    if (authToken) {
+        var origFetch = window.fetch;
+        if (origFetch) {
+            window.fetch = function(input, init) {
+                var opts = init ? Object.assign({}, init) : {};
+                var headers = new Headers(opts.headers || {});
+                if (!headers.has('X-Auth-Token')) headers.set('X-Auth-Token', authToken);
+                opts.headers = headers;
+                return origFetch.call(window, input, opts);
+            };
+        }
+        var origOpen = XMLHttpRequest.prototype.open;
+        var origSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function(method, url) {
+            this.__eleganceSameOrigin = typeof url === 'string' && (url.charAt(0) === '/' || url.indexOf('http') !== 0 || url.indexOf(window.location.origin) === 0);
+            return origOpen.apply(this, arguments);
+        };
+        XMLHttpRequest.prototype.send = function() {
+            if (this.__eleganceSameOrigin && window.__eleganceAuthToken) {
+                try { this.setRequestHeader('X-Auth-Token', window.__eleganceAuthToken); } catch (e) {}
+            }
+            return origSend.apply(this, arguments);
+        };
+    }
+
+    var missingThemeCookie = document.cookie.indexOf('selected_theme=') === -1;
+    document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#' || href.indexOf('http') === 0 || href.indexOf('.php') === -1) return;
+
+        if (missingThemeCookie && href.indexOf('welcome.php') === -1 && href.indexOf('logout.php') === -1 && href.indexOf('admin/') === -1 && href.indexOf('theme=') === -1) {
+            href += (href.indexOf('?') === -1 ? '?' : '&') + 'theme=' + encodeURIComponent(activeTheme);
+        }
+        if (authToken && href.indexOf('logout.php') === -1 && href.indexOf('welcome.php') === -1 && href.indexOf('_auth=') === -1) {
+            href += (href.indexOf('?') === -1 ? '?' : '&') + '_auth=' + encodeURIComponent(authToken);
+        }
+        a.setAttribute('href', href);
+    }, true);
+})();
+</script>

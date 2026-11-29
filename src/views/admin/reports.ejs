@@ -1,0 +1,61 @@
+<%- include('../partials/admin-header') %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>📈 Reports</h4>
+        <small>Business insights and analytics</small>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="label">Paid Revenue</div><div class="number">Rs. <%= Number(totalRevenue || 0).toLocaleString() %></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="label">Pending Bookings</div><div class="number"><%= statusSummary ? statusSummary.pending : 0 %></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="label">Confirmed</div><div class="number"><%= statusSummary ? statusSummary.confirmed : 0 %></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="label">Completed</div><div class="number"><%= statusSummary ? statusSummary.completed : 0 %></div></div></div>
+</div>
+
+<div class="row g-3 g-md-4">
+    <div class="col-12 col-md-6">
+        <div class="card-custom">
+            <div class="card-header">Monthly Appointments</div>
+            <div class="card-body">
+                <% if (!monthly || monthly.length === 0) { %>
+                    <p class="text-muted mb-0">No appointment data yet.</p>
+                <% } %>
+                <% monthly.forEach(function(m) { %>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span><%= m.month %></span>
+                        <span class="fw-bold"><%= m.count %></span>
+                    </div>
+                    <div class="progress" style="height:8px;">
+                        <div class="progress-bar bg-pink" style="width:<%= Math.min(100, (m.count / (maxMonthlyCount || 1)) * 100) %>%;"></div>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card-custom">
+            <div class="card-header">Popular Services</div>
+            <div class="card-body">
+                <% if (!popular || popular.length === 0) { %>
+                    <p class="text-muted mb-0">No service data yet.</p>
+                <% } %>
+                <% popular.forEach(function(p) { %>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span><%= p.name %></span>
+                        <span class="badge bg-pink"><%= p.count %></span>
+                    </div>
+                    <div class="progress mt-1" style="height:6px;">
+                        <div class="progress-bar bg-pink" style="width:<%= Math.min(100, (p.count / (maxCount || 1)) * 100) %>%;"></div>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

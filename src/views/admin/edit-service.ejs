@@ -1,0 +1,44 @@
+<%- include('../partials/admin-header') %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>Edit Service</h4>
+        <small>Update service details</small>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="edit-service.php?id=<%= service.id %>">
+                    <div class="mb-3"><label class="form-label">Service Name</label><input type="text" name="name" class="form-control" value="<%= service.name %>" required></div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2"><%= service.description || '' %></textarea></div>
+                    <div class="row">
+                        <div class="col-6 mb-3"><label class="form-label">Price (Rs.)</label><input type="number" name="price" class="form-control" step="0.01" value="<%= service.price %>" required></div>
+                        <div class="col-6 mb-3"><label class="form-label">Duration (min)</label><input type="number" name="duration" class="form-control" value="<%= service.duration %>" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Category</label><input type="text" name="category" class="form-control" value="<%= service.category || '' %>"></div>
+                    <div class="mb-3"><label class="form-label">Gender Category</label>
+                        <select name="gender_category" class="form-select">
+                            <option value="unisex" <%= service.gender_category === 'unisex' ? 'selected' : '' %>>Unisex</option>
+                            <option value="male" <%= service.gender_category === 'male' ? 'selected' : '' %>>Male</option>
+                            <option value="female" <%= service.gender_category === 'female' ? 'selected' : '' %>>Female</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Staff Required</label><input type="text" name="staff_role" class="form-control" value="<%= service.staff_role || '' %>" placeholder="Stylist, Barber, Beautician"></div>
+                    <div class="mb-3"><label class="form-label">Products Used</label><textarea name="products_used" class="form-control" rows="2"><%= service.products_used || '' %></textarea></div>
+                    <div class="mb-3"><label class="form-label">Benefits</label><textarea name="benefits" class="form-control" rows="2"><%= service.benefits || '' %></textarea></div>
+                    <div class="mb-3"><label class="form-label">Catalog Image URL</label><input type="url" name="image" class="form-control" value="<%= service.image || '' %>"></div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" name="is_active" class="form-check-input" id="isActive" <%= service.is_active ? 'checked' : '' %>>
+                            <label class="form-check-label" for="isActive">Active</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-pink">Update Service</button>
+                    <a href="services.php" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('../partials/admin-footer') %>

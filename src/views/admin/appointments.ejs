@@ -1,0 +1,83 @@
+<%- include('../partials/admin-header') %>
+<%
+function formatTime12(t) {
+    if (!t) return '-';
+    const parts = String(t).split(':');
+    const hr = parseInt(parts[0] || '0', 10);
+    const min = (parts[1] || '00').padStart(2, '0');
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    const h12 = (hr % 12) || 12;
+    return String(h12).padStart(2, '0') + ':' + min + ' ' + ampm;
+}
+function formatShortDate(d) {
+    if (!d) return '-';
+    const dt = new Date(String(d) + 'T00:00:00');
+    if (isNaN(dt.getTime())) return String(d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+}
+%>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>📅 Appointments</h4>
+        <small>Manage all bookings</small>
+    </div>
+    <div class="actions">
+        <div class="d-flex flex-wrap gap-1">
+            <a href="?status=all" class="btn btn-sm btn-outline-secondary <%= statusFilter === 'all' ? 'active' : '' %>">All</a>
+            <a href="?status=pending" class="btn btn-sm btn-outline-warning <%= statusFilter === 'pending' ? 'active' : '' %>">Pending</a>
+            <a href="?status=confirmed" class="btn btn-sm btn-outline-primary <%= statusFilter === 'confirmed' ? 'active' : '' %>">Confirmed</a>
+            <a href="?status=completed" class="btn btn-sm btn-outline-success <%= statusFilter === 'completed' ? 'active' : '' %>">Completed</a>
+            <a href="?status=cancelled" class="btn btn-sm btn-outline-danger <%= statusFilter === 'cancelled' ? 'active' : '' %>">Cancelled</a>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-body p-0">
+        <div class="table-responsive-custom">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th class="d-none d-md-table-cell">Service</th>
+                        <th class="d-none d-sm-table-cell">Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!appointments || appointments.length === 0) { %>
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No appointments found</td></tr>
+                    <% } %>
+                    <% appointments.forEach(function(apt) { %>
+                    <tr>
+                        <td><%= apt.id %></td>
+                        <td><%= apt.customer %></td>
+                        <td class="d-none d-md-table-cell"><%= apt.service %></td>
+                        <td class="d-none d-sm-table-cell"><%= formatShortDate(apt.appointment_date) %></td>
+                        <td><%= formatTime12(apt.appointment_time) %></td>
+                        <td><span class="badge-status <%= apt.status %>"><%= apt.status.charAt(0).toUpperCase() + apt.status.slice(1) %></span></td>
+                        <td>
+                            <div class="d-flex gap-1 flex-nowrap">
+                                <% if (apt.status === 'pending') { %>
+                                    <a href="update-status.php?id=<%= apt.id %>&status=confirmed" class="btn btn-sm btn-primary" title="Confirm"><i class="bi bi-check2"></i></a>
+                                <% } %>
+                                <% if (apt.status === 'pending' || apt.status === 'confirmed') { %>
+                                    <a href="update-status.php?id=<%= apt.id %>&status=completed" class="btn btn-sm btn-success" title="Complete"><i class="bi bi-check-all"></i></a>
+                                <% } %>
+                                <% if (apt.status !== 'cancelled' && apt.status !== 'completed') { %>
+                                    <a href="update-status.php?id=<%= apt.id %>&status=cancelled" class="btn btn-sm btn-danger" title="Cancel"><i class="bi bi-x"></i></a>
+                                <% } %>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

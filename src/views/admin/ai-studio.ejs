@@ -1,0 +1,77 @@
+<%- include('../partials/admin-header') %>
+<% if (alertMsg) { %>
+    <div class="alert alert-success"><%= alertMsg %></div>
+<% } %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4><i class="bi bi-stars"></i> AI Studio</h4>
+        <small>Manage Gemini AI Try-On generations and assistant models</small>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card-custom p-3"><h3><%= stats.total %></h3><small>Total Generations</small></div></div>
+    <div class="col-md-3"><div class="card-custom p-3"><h3><%= stats.today %></h3><small>Today</small></div></div>
+    <div class="col-md-3"><div class="card-custom p-3"><h3><%= stats.platinum_users %></h3><small>Platinum Members</small></div></div>
+    <div class="col-md-3"><div class="card-custom p-3"><h3><%= aiEnabled ? 'ON' : 'OFF' %></h3><small>AI Feature</small></div></div>
+</div>
+
+<div class="card-custom mb-4">
+    <div class="card-header">Gemini AI Settings</div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Enable AI Try-On</label>
+                <select name="ai_enabled" class="form-select">
+                    <option value="1" <%= aiEnabled ? 'selected' : '' %>>Enabled</option>
+                    <option value="0" <%= !aiEnabled ? 'selected' : '' %>>Disabled</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Gemini Image Model</label>
+                <select name="gemini_image_model" class="form-select">
+                    <option value="gemini-3.1-flash-lite-image" <%= model === 'gemini-3.1-flash-lite-image' ? 'selected' : '' %>>gemini-3.1-flash-lite-image</option>
+                    <option value="gemini-nano-banana-2.1" <%= model === 'gemini-nano-banana-2.1' ? 'selected' : '' %>>gemini-nano-banana-2.1</option>
+                    <option value="gemini-3-pro-image" <%= model === 'gemini-3-pro-image' ? 'selected' : '' %>>gemini-3-pro-image</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Gemini Chat Model</label>
+                <select name="gemini_chat_model" class="form-select">
+                    <option value="gemini-4-hydrogen" <%= chatModel === 'gemini-4-hydrogen' ? 'selected' : '' %>>gemini-4-hydrogen</option>
+                    <option value="gemini-3.1-flash-lite" <%= chatModel === 'gemini-3.1-flash-lite' ? 'selected' : '' %>>gemini-3.1-flash-lite</option>
+                    <option value="gemini-4-neon" <%= chatModel === 'gemini-4-neon' ? 'selected' : '' %>>gemini-4-neon</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-pink w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header">Recent AI Generations</div>
+    <div class="card-body table-responsive">
+        <% if (!generations || generations.length === 0) { %>
+            <p class="text-muted">No AI generations yet. Platinum members can generate from the Gallery page.</p>
+        <% } else { %>
+        <table class="table table-sm align-middle">
+            <thead><tr><th>User</th><th>Style</th><th>Original</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+            <% generations.forEach(function(g) { %>
+                <tr>
+                    <td><%= g.full_name %><br><small class="text-muted"><%= g.email %></small></td>
+                    <td><%= g.style_name || '-' %></td>
+                    <td><img src="<%= g.original_image %>" referrerpolicy="no-referrer" onerror="window.onAdminImgErr(this, 'Original')" style="width:48px;height:48px;object-fit:cover;border-radius:8px;" alt="Original"></td>
+                    <td><img src="<%= g.generated_image %>" referrerpolicy="no-referrer" onerror="window.onAdminImgErr(this, 'Result')" style="width:48px;height:48px;object-fit:cover;border-radius:8px;" alt="Result"></td>
+                    <td><small><%= g.created_at %></small></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

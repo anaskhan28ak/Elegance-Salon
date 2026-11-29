@@ -1,0 +1,99 @@
+<%- include('../partials/admin-header') %>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>Manage Staff</h4>
+        <small>Hire, fire, update salary, commission, shifts, and roles</small>
+    </div>
+    <a href="staff.php" class="btn btn-pink btn-sm">Hire Staff</a>
+</div>
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-header"><%= edit ? 'Edit Staff' : 'Hire Staff' %></div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="user_id" value="<%= edit ? edit.id : '' %>">
+                    <label class="form-label">Full Name</label>
+                    <input name="full_name" class="form-control mb-2" placeholder="Full Name" value="<%= edit ? edit.full_name : '' %>" required>
+                    <label class="form-label">Email</label>
+                    <input name="email" type="email" class="form-control mb-2" placeholder="Email" value="<%= edit ? edit.email : '' %>" required>
+                    <label class="form-label">Phone</label>
+                    <input name="phone" class="form-control mb-2" placeholder="Phone" value="<%= edit ? (edit.phone || '') : '' %>">
+                    <% if (!edit) { %><label class="form-label">Password</label><input name="password" type="password" class="form-control mb-2" placeholder="Password default: password"><% } %>
+                    <label class="form-label">Role</label>
+                    <select name="role" class="form-select mb-2">
+                        <option value="stylist" <%= (edit && edit.role === 'stylist') ? 'selected' : '' %>>Stylist</option>
+                        <option value="receptionist" <%= (edit && edit.role === 'receptionist') ? 'selected' : '' %>>Receptionist</option>
+                    </select>
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-select mb-2">
+                        <option value="female" <%= (!edit || edit.gender === 'female') ? 'selected' : '' %>>Female</option>
+                        <option value="male" <%= (edit && edit.gender === 'male') ? 'selected' : '' %>>Male</option>
+                    </select>
+                    <label class="form-label">Specialization</label>
+                    <input name="specialization" class="form-control mb-2" placeholder="Specialization" value="<%= edit ? (edit.specialization || '') : '' %>">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Experience Years</label>
+                            <input name="experience_years" type="number" class="form-control mb-2" placeholder="Years" value="<%= edit ? (edit.experience_years || 0) : 0 %>">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Commission (%)</label>
+                            <input name="commission_rate" type="number" step="0.01" class="form-control mb-2" placeholder="Commission %" value="<%= edit ? (edit.commission_rate || 0) : 0 %>">
+                        </div>
+                    </div>
+                    <label class="form-label">Salary (Rs.)</label>
+                    <input name="salary" type="number" step="0.01" class="form-control mb-2" placeholder="Salary" value="<%= edit ? (edit.salary || 0) : 0 %>">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Shift Start</label>
+                            <input name="shift_start" type="time" class="form-control mb-2" value="<%= edit ? (edit.shift_start || '09:00') : '09:00' %>">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Shift End</label>
+                            <input name="shift_end" type="time" class="form-control mb-2" value="<%= edit ? (edit.shift_end || '18:00') : '18:00' %>">
+                        </div>
+                    </div>
+                    <label class="form-check mb-3"><input type="checkbox" name="is_active" class="form-check-input" <%= (!edit || edit.is_active) ? 'checked' : '' %>> Active</label>
+                    <button class="btn btn-pink w-100">Save Staff</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body p-0">
+                <div class="table-responsive-custom">
+                    <table class="table-custom">
+                        <thead><tr><th>Name</th><th>Role</th><th>Specialization</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <% staff.forEach(function(s) { %>
+                            <tr>
+                                <td><strong><%= s.full_name %></strong><div class="small text-muted"><%= s.email %></div></td>
+                                <td><%= (s.role || '').charAt(0).toUpperCase() + (s.role || '').slice(1) %></td>
+                                <td><%= s.specialization || '-' %></td>
+                                <td>Rs. <%= Number(s.salary || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></td>
+                                <td><span class="badge bg-<%= s.is_active ? 'success' : 'secondary' %>"><%= s.is_active ? 'Active' : 'Inactive' %></span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="?edit=<%= s.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST">
+                                            <input type="hidden" name="action" value="fire"><input type="hidden" name="user_id" value="<%= s.id %>">
+                                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-x"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

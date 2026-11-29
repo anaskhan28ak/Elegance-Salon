@@ -1,0 +1,186 @@
+<%- include('../partials/admin-header') %>
+<style>
+    .gallery-thumb {
+        width: 86px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f2f2f2;
+    }
+    .catalog-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+    .form-hint {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    @media (max-width: 992px) {
+        .catalog-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="top-bar">
+    <div class="page-title">
+        <h4><i class="bi bi-images"></i> Gallery Catalog</h4>
+        <small>Upload images by service and category, then control what appears on the public gallery.</small>
+    </div>
+    <div class="actions">
+        <% if (editItem) { %>
+            <a href="gallery.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus-lg"></i> New Item</a>
+        <% } %>
+        <a href="../pages/gallery.php" class="btn btn-pink btn-sm"><i class="bi bi-eye"></i> View Gallery</a>
+    </div>
+</div>
+
+<% if (message) { %>
+    <div class="alert alert-success"><%= message %></div>
+<% } %>
+<% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="catalog-grid">
+    <div class="card-custom">
+        <div class="card-header"><%= editItem ? 'Edit Gallery Item' : 'Add Gallery Item' %></div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="save">
+                <input type="hidden" name="id" value="<%= editItem ? editItem.id : '' %>">
+                <input type="hidden" name="current_image" value="<%= editItem ? editItem.image : '' %>">
+
+                <div class="mb-3">
+                    <label class="form-label">Image Title</label>
+                    <input type="text" name="title" class="form-control" value="<%= editItem ? editItem.title : '' %>" placeholder="Fade Cut, Bridal Makeup, Hair Highlights" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <input list="galleryCategories" name="category" class="form-control" value="<%= editItem ? editItem.category : '' %>" placeholder="Select or type category" required>
+                    <datalist id="galleryCategories">
+                        <% categories.forEach(function(category) { %>
+                            <option value="<%= category %>"></option>
+                        <% }) %>
+                    </datalist>
+                    <div class="form-hint">Example: Men's Haircuts, Beard Styling, Makeup, Bridal Services.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Related Service</label>
+                    <select name="service_id" class="form-select">
+                        <option value="">No specific service</option>
+                        <% services.forEach(function(service) { %>
+                            <option value="<%= service.id %>" <%= (editItem && String(editItem.service_id || '') === String(service.id)) ? 'selected' : '' %>>
+                                <%= service.name %> - <%= service.category || 'General' %> (<%= (service.gender_category || 'unisex').charAt(0).toUpperCase() + (service.gender_category || 'unisex').slice(1) %>)
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Short detail shown on gallery overlay"><%= editItem ? (editItem.description || '') : '' %></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Upload Image</label>
+                    <input type="file" name="image_file" class="form-control" accept="image/*">
+                    <div class="form-hint">JPG, PNG, WEBP, or GIF. Leave empty while editing to keep current image.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" name="image_url" class="form-control" value="<%= (editItem && editItem.image && editItem.image.startsWith('http')) ? editItem.image : '' %>" placeholder="Optional external image URL">
+                </div>
+
+                <% if (editItem && editItem.image) { %>
+                    <div class="mb-3">
+                        <img src="<%= editItem.image %>" class="gallery-thumb" referrerpolicy="no-referrer" onerror="window.onAdminImgErr(this, '<%= (editItem.title || 'Preview').replace(/'/g, '') %>')" alt="Current image">
+                    </div>
+                <% } %>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="active" <%= (!editItem || editItem.status === 'active') ? 'selected' : '' %>>Active</option>
+                            <option value="inactive" <%= (editItem && editItem.status === 'inactive') ? 'selected' : '' %>>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-6 mb-3 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="is_featured" class="form-check-input" id="isFeatured" <%= (editItem && editItem.is_featured) ? 'checked' : '' %>>
+                            <label for="isFeatured" class="form-check-label">Featured</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="sync_service_image" class="form-check-input" id="syncServiceImage" checked>
+                    <label for="syncServiceImage" class="form-check-label">Also update linked service catalog image/category</label>
+                </div>
+
+                <button class="btn btn-pink w-100" type="submit">
+                    <i class="bi bi-save"></i> <%= editItem ? 'Update Item' : 'Add Item' %>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-custom">
+        <div class="card-header">Gallery Items</div>
+        <div class="card-body p-0">
+            <div class="table-responsive-custom">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th class="d-none d-md-table-cell">Category</th>
+                            <th class="d-none d-lg-table-cell">Service</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (!gallery || gallery.length === 0) { %>
+                            <tr><td colspan="6" class="text-center text-muted py-4">No gallery items yet</td></tr>
+                        <% } %>
+                        <% gallery.forEach(function(item) { %>
+                            <tr>
+                                <td><img src="<%= item.image %>" class="gallery-thumb" referrerpolicy="no-referrer" onerror="window.onAdminImgErr(this, '<%= (item.title || 'Gallery').replace(/'/g, '') %>')" alt="<%= item.title %>"></td>
+                                <td>
+                                    <strong><%= item.title %></strong>
+                                    <% if (item.is_featured) { %>
+                                        <div class="small text-warning"><i class="bi bi-star-fill"></i> Featured</div>
+                                    <% } %>
+                                </td>
+                                <td class="d-none d-md-table-cell"><%= item.category || '-' %></td>
+                                <td class="d-none d-lg-table-cell"><%= item.service_name || '-' %></td>
+                                <td>
+                                    <span class="badge bg-<%= (item.status || 'active') === 'active' ? 'success' : 'secondary' %>">
+                                        <%= (item.status || 'active').charAt(0).toUpperCase() + (item.status || 'active').slice(1) %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="gallery.php?edit=<%= item.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                        <form method="POST">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="id" value="<%= item.id %>">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

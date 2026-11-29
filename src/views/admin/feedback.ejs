@@ -1,0 +1,221 @@
+<%- include('../partials/admin-header') %>
+<%
+function formatDateShort(d) {
+    if (!d) return '-';
+    const dt = new Date(String(d).replace(' ', 'T'));
+    if (isNaN(dt.getTime())) return String(d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+%>
+<div class="top-bar">
+    <div class="page-title">
+        <h4>Feedback &amp; Inquiries</h4>
+        <small>Customer reviews, service feedback submissions, and contact messages</small>
+    </div>
+</div>
+
+<% if (typeof alertMsg !== 'undefined' && alertMsg) { %>
+<div class="alert alert-success alert-dismissible fade show">
+    <%= alertMsg %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<div class="card-custom mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-star-fill text-warning me-2"></i>Customer Reviews</span>
+        <span class="badge bg-secondary"><%= feedback.length %></span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive-custom">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Rating</th>
+                        <th class="d-none d-md-table-cell">Comment</th>
+                        <th>Status</th>
+                        <th class="d-none d-sm-table-cell">Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!feedback || feedback.length === 0) { %>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No reviews yet</td>
+                    </tr>
+                    <% } %>
+
+                    <% feedback.forEach(function(item) { var rating = Math.max(0, Math.min(5, Number(item.rating || 0))); %>
+                    <tr>
+                        <td>
+                            <strong><%= item.full_name %></strong>
+                            <div class="text-muted small"><%= item.email %></div>
+                        </td>
+                        <td>
+                            <span class="text-warning">
+                                <%= '★'.repeat(rating) %><%= '☆'.repeat(5 - rating) %>
+                            </span>
+                        </td>
+                        <td class="d-none d-md-table-cell"><%= item.comment || '-' %></td>
+                        <td>
+                            <span class="badge bg-<%= item.is_approved ? 'success' : 'secondary' %>">
+                                <%= item.is_approved ? 'Approved' : 'Hidden' %>
+                            </span>
+                        </td>
+                        <td class="d-none d-sm-table-cell"><%= formatDateShort(item.created_at) %></td>
+                        <td>
+                            <form method="POST" action="Feedback.php" class="d-inline">
+                                <input type="hidden" name="action" value="toggle_review">
+                                <input type="hidden" name="id" value="<%= item.id %>">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <%= item.is_approved ? 'Hide' : 'Approve' %>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-chat-square-heart text-primary me-2"></i>Service Feedback Submissions</span>
+        <span class="badge bg-primary"><%= feedbackSubmissions ? feedbackSubmissions.length : 0 %></span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive-custom">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Service / Staff</th>
+                        <th>Rating</th>
+                        <th class="d-none d-md-table-cell">Comments</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!feedbackSubmissions || feedbackSubmissions.length === 0) { %>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No service feedback submissions yet</td>
+                    </tr>
+                    <% } %>
+
+                    <% (feedbackSubmissions || []).forEach(function(sub) { var sRating = Math.max(0, Math.min(5, Number(sub.rating || 0))); %>
+                    <tr>
+                        <td>
+                            <strong><%= sub.customer_name %></strong>
+                            <div class="text-muted small"><%= sub.contact_info || '-' %></div>
+                        </td>
+                        <td>
+                            <div><%= sub.service_name %></div>
+                            <div class="text-muted small">Stylist: <%= sub.staff_name %></div>
+                        </td>
+                        <td>
+                            <span class="text-warning"><%= '★'.repeat(sRating) %><%= '☆'.repeat(5 - sRating) %></span>
+                            <% if (sub.recommend) { %>
+                                <div class="small text-muted">Recommend: <%= sub.recommend === 'yes' ? 'Yes' : 'No' %></div>
+                            <% } %>
+                        </td>
+                        <td class="d-none d-md-table-cell"><%= sub.comments %></td>
+                        <td>
+                            <span class="badge bg-<%= sub.status === 'approved' ? 'success' : sub.status === 'hidden' ? 'secondary' : 'info' %>">
+                                <%= sub.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="Feedback.php" class="d-inline">
+                                <input type="hidden" name="action" value="update_submission">
+                                <input type="hidden" name="id" value="<%= sub.id %>">
+                                <input type="hidden" name="status" value="<%= sub.status === 'approved' ? 'hidden' : 'approved' %>">
+                                <button type="submit" class="btn btn-sm btn-outline-<%= sub.status === 'approved' ? 'secondary' : 'success' %>">
+                                    <%= sub.status === 'approved' ? 'Hide' : 'Approve' %>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-envelope-fill text-info me-2"></i>Contact Inquiries</span>
+        <span class="badge bg-info text-dark"><%= contactMessages ? contactMessages.length : 0 %></span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive-custom">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th class="d-none d-md-table-cell">Message</th>
+                        <th>Status</th>
+                        <th class="d-none d-sm-table-cell">Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (!contactMessages || contactMessages.length === 0) { %>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No contact inquiries yet</td>
+                    </tr>
+                    <% } %>
+
+                    <% (contactMessages || []).forEach(function(msg) { %>
+                    <tr>
+                        <td>
+                            <strong><%= msg.name %></strong>
+                            <div class="text-muted small"><%= msg.email %> &bull; <%= msg.phone %></div>
+                        </td>
+                        <td>
+                            <strong><%= msg.subject %></strong>
+                            <% if (msg.preferred_contact) { %>
+                                <div class="text-muted small">Via: <%= msg.preferred_contact %></div>
+                            <% } %>
+                        </td>
+                        <td class="d-none d-md-table-cell"><%= msg.message %></td>
+                        <td>
+                            <span class="badge bg-<%= msg.status === 'replied' ? 'success' : msg.status === 'read' ? 'primary' : msg.status === 'closed' ? 'secondary' : 'warning text-dark' %>">
+                                <%= msg.status %>
+                            </span>
+                        </td>
+                        <td class="d-none d-sm-table-cell"><%= formatDateShort(msg.created_at) %></td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <% if (msg.status === 'new') { %>
+                                <form method="POST" action="Feedback.php" class="d-inline">
+                                    <input type="hidden" name="action" value="update_contact">
+                                    <input type="hidden" name="id" value="<%= msg.id %>">
+                                    <input type="hidden" name="status" value="read">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+                                </form>
+                                <% } %>
+                                <% if (msg.status !== 'replied') { %>
+                                <form method="POST" action="Feedback.php" class="d-inline">
+                                    <input type="hidden" name="action" value="update_contact">
+                                    <input type="hidden" name="id" value="<%= msg.id %>">
+                                    <input type="hidden" name="status" value="replied">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Mark Replied</button>
+                                </form>
+                                <% } %>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

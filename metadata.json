@@ -1,0 +1,8 @@
+{
+  "name": "Elegance Salon",
+  "description": "Dual-theme luxury salon and barber booking, gallery, membership, AI style preview, and admin management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

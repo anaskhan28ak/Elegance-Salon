@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Elegance Salon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink: var(--theme-primary); --pink-dark: var(--theme-primary-dark); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; padding-top: 80px; }
+        .navbar { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: 0 2px 20px rgba(0,0,0,0.08); padding: 12px 0; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+        .navbar-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; color: var(--pink); }
+        .nav-link { font-weight: 500; color: #333; margin: 0 10px; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { color: var(--pink); }
+        .booking-hero { background: var(--theme-hero-bg); padding: 112px 0 68px; text-align: center; margin-top: -80px; position: relative; overflow: hidden; }
+        .booking-hero::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 60px; background: var(--theme-body-bg); border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+        .booking-hero h1 { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 700; color: white; }
+        .booking-hero p { color: rgba(255,255,255,0.9); font-size: 1.2rem; }
+        .booking-form-wrapper { background: var(--theme-card-bg); border-radius: 24px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); margin-bottom: 40px; border: var(--theme-card-border); }
+        .booking-form-wrapper .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--theme-text); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--theme-border); }
+        .booking-form-wrapper .section-title i { color: var(--pink); margin-right: 10px; }
+        .form-control, .form-select { border-radius: 12px; padding: 12px 16px; border: 2px solid var(--theme-border); font-size: 14px; background-color: var(--theme-card-bg); color: var(--theme-text); }
+        .form-label { font-weight: 600; font-size: 13px; color: var(--theme-text-muted); margin-bottom: 6px; }
+        .form-label .required { color: #dc3545; margin-left: 4px; }
+        .status-options, .payment-status-options { display: flex; flex-wrap: wrap; gap: 10px; }
+        .status-option, .payment-status-option { padding: 8px 20px; border-radius: 50px; border: 2px solid var(--theme-border); background: transparent; font-weight: 500; font-size: 13px; cursor: pointer; color: var(--theme-text); }
+        .status-option.pending { border-color: #ffc107; color: #ffc107; }
+        .status-option.pending.active { background: #ffc107; color: white; }
+        .status-option.confirmed { border-color: #0d6efd; color: #0d6efd; }
+        .status-option.confirmed.active { background: #0d6efd; color: white; }
+        .status-option.completed { border-color: #198754; color: #198754; }
+        .status-option.completed.active { background: #198754; color: white; }
+        .status-option.cancelled { border-color: #dc3545; color: #dc3545; }
+        .status-option.cancelled.active { background: #dc3545; color: white; }
+        .payment-status-option.paid { border-color: #198754; color: #198754; }
+        .payment-status-option.paid.active { background: #198754; color: white; }
+        .payment-status-option.unpaid { border-color: #dc3545; color: #dc3545; }
+        .payment-status-option.unpaid.active { background: #dc3545; color: white; }
+        .payment-status-option.partial { border-color: #ffc107; color: #ffc107; }
+        .payment-status-option.partial.active { background: #ffc107; color: white; }
+        .btn-book { background: var(--theme-primary); border: none; border-radius: 50px; padding: 14px 35px; font-weight: 600; font-size: 16px; color: <%= selected_theme === 'male' ? '#111' : '#fff' %>; width: 100%; }
+        .btn-reset { border: 2px solid var(--theme-border); border-radius: 50px; padding: 14px 35px; font-weight: 600; font-size: 16px; background: transparent; color: var(--theme-text-muted); width: 100%; }
+        .summary-box { background: var(--theme-card-bg); border-radius: 16px; padding: 25px; border: 2px solid var(--theme-border); position: sticky; top: 100px; color: var(--theme-text); }
+        .summary-box h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 15px; }
+        .summary-box .summary-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--theme-border); font-size: 14px; }
+        .summary-box .summary-item:last-child { border-bottom: none; }
+        .summary-box .summary-total { font-size: 1.4rem; font-weight: 700; color: var(--pink); }
+        .footer { background: #1a1a2e; color: white; padding: 50px 0 25px; margin-top: 50px; }
+    </style>
+    <%- include('../partials/theme-styles') %>
+</head>
+<body class="theme-<%= selected_theme %>">
+    <%- include('../partials/navbar') %>
+
+    <section class="booking-hero">
+        <div class="container">
+            <h1 style="color: #fff;">📅 Book Appointment</h1>
+            <p class="text-white-50">Schedule your luxury beauty experience with us</p>
+        </div>
+    </section>
+
+    <section class="py-4">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="booking-form-wrapper">
+                        <form id="bookingForm">
+                            <div class="section-title"><i class="bi bi-person"></i> Customer Information</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Customer Name <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="customerName" placeholder="Full Name" value="<%= current_user ? current_user.full_name : '' %>" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Mobile Number <span class="required">*</span></label>
+                                    <input type="tel" class="form-control" id="mobileNumber" placeholder="03XX-XXXXXXX" value="<%= current_user ? current_user.phone : '' %>" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="emailAddress" placeholder="example@email.com" value="<%= current_user ? current_user.email : '' %>">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Gender <span class="required">*</span></label>
+                                    <% const defaultGender = (current_user && current_user.gender) ? current_user.gender : selected_theme; %>
+                                    <select class="form-select" id="gender">
+                                        <option value="">Select</option>
+                                        <option value="male" <%= defaultGender === 'male' ? 'selected' : '' %>>Male</option>
+                                        <option value="female" <%= defaultGender === 'female' ? 'selected' : '' %>>Female</option>
+                                        <option value="other" <%= defaultGender === 'other' ? 'selected' : '' %>>Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="dob">
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4"><i class="bi bi-calendar-check"></i> Appointment Details</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Appointment Date <span class="required">*</span></label>
+                                    <input type="date" class="form-control" id="appointmentDate" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Appointment Time <span class="required">*</span></label>
+                                    <select class="form-select" id="appointmentTime" required>
+                                        <option value="">Select Time</option>
+                                        <option value="09:00">09:00 AM</option>
+                                        <option value="10:00">10:00 AM</option>
+                                        <option value="11:00">11:00 AM</option>
+                                        <option value="12:00">12:00 PM</option>
+                                        <option value="13:00">01:00 PM</option>
+                                        <option value="14:00">02:00 PM</option>
+                                        <option value="15:00">03:00 PM</option>
+                                        <option value="16:00">04:00 PM</option>
+                                        <option value="17:00">05:00 PM</option>
+                                        <option value="18:00">06:00 PM</option>
+                                        <option value="19:00">07:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4"><i class="bi bi-scissors"></i> Service Selection</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Service Category</label>
+                                    <select class="form-select" id="serviceCategory"><option value="">Loading categories...</option></select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Service Name <span class="required">*</span></label>
+                                    <select class="form-select" id="serviceName" required><option value="">-- Select Service --</option></select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label class="form-label">Preferred Staff/Stylist</label>
+                                    <select class="form-select" id="preferredStaff"><option value="">-- Any Staff --</option></select>
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4"><i class="bi bi-check-circle"></i> Appointment Status</div>
+                            <div class="status-options">
+                                <span class="status-option pending active" data-status="pending">Pending</span>
+                                <span class="status-option confirmed" data-status="confirmed">Confirmed</span>
+                                <span class="status-option completed" data-status="completed">Completed</span>
+                                <span class="status-option cancelled" data-status="cancelled">Cancelled</span>
+                            </div>
+                            <input type="hidden" id="appointmentStatus" value="pending">
+
+                            <div class="section-title mt-4"><i class="bi bi-credit-card"></i> Payment Information</div>
+                            <div class="row g-3">
+                                <% const memberDiscount = (active_membership && active_membership.discount_percent) ? Number(active_membership.discount_percent) : 0; %>
+                                <div class="col-md-4"><label class="form-label">Service Price (Rs.)</label><input type="number" class="form-control" id="servicePrice" placeholder="0.00" readonly></div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Discount (%) <% if (memberDiscount > 0) { %><span class="badge bg-success ms-1"><%= active_membership.plan_name %></span><% } %></label>
+                                    <input type="number" class="form-control" id="discount" placeholder="0" value="<%= memberDiscount %>" step="0.01" min="0" max="100" <%= is_admin ? '' : 'readonly' %>>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Total Amount (Rs.)</label><input type="number" class="form-control" id="totalAmount" placeholder="0.00" readonly></div>
+                            </div>
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label class="form-label">Payment Method <span class="required">*</span></label>
+                                    <select class="form-select" id="paymentMethod">
+                                        <option value="cash">Cash</option>
+                                        <option value="card">Card</option>
+                                        <option value="online">Online Payment</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Payment Status</label>
+                                    <div class="payment-status-options">
+                                        <span class="payment-status-option unpaid active" data-status="unpaid">Unpaid</span>
+                                        <span class="payment-status-option paid" data-status="paid">Paid</span>
+                                        <span class="payment-status-option partial" data-status="partial">Partial</span>
+                                    </div>
+                                    <input type="hidden" id="paymentStatus" value="unpaid">
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4"><i class="bi bi-info-circle"></i> Additional Information</div>
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Special Instructions / Notes</label>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Any special requests or notes..."></textarea>
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label class="form-label">Booking Source</label>
+                                    <select class="form-select" id="bookingSource">
+                                        <option value="website">Website</option>
+                                        <option value="walk-in">Walk-in</option>
+                                        <option value="phone">Phone Call</option>
+                                        <option value="app">Mobile App</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-4">
+                                <div class="col-md-6"><button type="submit" class="btn-book"><i class="bi bi-calendar-check"></i> Book Appointment</button></div>
+                                <div class="col-md-6"><button type="reset" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i> Reset</button></div>
+                            </div>
+
+                            <% if (!is_logged_in) { %>
+                                <div class="alert alert-warning mt-3">
+                                    <i class="bi bi-info-circle"></i> Please <a href="login.php" class="fw-bold">login</a> to book an appointment.
+                                </div>
+                            <% } %>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="summary-box">
+                        <h5><i class="bi bi-receipt"></i> Booking Summary</h5>
+                        <div class="summary-item"><span>Customer</span><span id="summaryCustomer">-</span></div>
+                        <div class="summary-item"><span>Service</span><span id="summaryService">-</span></div>
+                        <div class="summary-item"><span>Stylist</span><span id="summaryStaff">-</span></div>
+                        <div class="summary-item"><span>Date &amp; Time</span><span id="summaryDateTime">-</span></div>
+                        <div class="summary-item"><span>Status</span><span id="summaryStatus">-</span></div>
+                        <div class="summary-item"><span>Payment Method</span><span id="summaryPayment">-</span></div>
+                        <div class="summary-item" style="border-bottom: 2px solid var(--theme-border); padding-bottom: 12px;">
+                            <span>Payment Status</span><span id="summaryPaymentStatus">-</span>
+                        </div>
+                        <div class="summary-item mt-2">
+                            <span class="fw-bold">Total Amount</span>
+                            <span class="summary-total" id="summaryTotal">Rs. 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('../partials/footer') %>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            const selectedTheme = '<%= selected_theme %>';
+            const isLoggedIn = <%= is_logged_in ? 'true' : 'false' %>;
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectedServiceId = urlParams.get('service') || '<%= typeof preselected_gallery_service_id !== "undefined" && preselected_gallery_service_id ? preselected_gallery_service_id : "" %>';
+            const prefilledNotes = urlParams.get('notes');
+            if (prefilledNotes) $('#notes').val(prefilledNotes);
+
+            const today = new Date().toISOString().split('T')[0];
+            $('#appointmentDate').attr('min', today);
+
+            function loadCategories() {
+                $.ajax({
+                    url: '/backend/api/service-categories.php',
+                    type: 'GET',
+                    data: { gender: selectedTheme },
+                    dataType: 'json',
+                    success: function(data) {
+                        let options = '<option value="">All Categories</option>';
+                        data.forEach(c => options += `<option value="${escHtml(c.name)}">${escHtml(c.name)}</option>`);
+                        $('#serviceCategory').html(options);
+                    }
+                });
+            }
+
+            function loadServices(category = '') {
+                $('#serviceName').html('<option value="">Loading services...</option>');
+                $.ajax({
+                    url: '/backend/api/services.php',
+                    type: 'GET',
+                    data: { gender: selectedTheme },
+                    dataType: 'json',
+                    success: function(data) {
+                        let options = '<option value="">-- Select Service --</option>';
+                        let filtered = category ? data.filter(s => s.category === category) : data;
+                        if (filtered.length === 0) {
+                            options += '<option value="" disabled>No services found in this category</option>';
+                        } else {
+                            filtered.forEach(s => {
+                                const price = parseFloat(s.price).toFixed(2);
+                                const genderIcon = s.gender_category === 'male' ? '♂️' : s.gender_category === 'female' ? '♀️' : '⚥';
+                                options += `<option value="${s.id}" data-price="${s.price}">${genderIcon} ${escHtml(s.name)} - Rs. ${price} (${s.duration} min)</option>`;
+                            });
+                        }
+                        $('#serviceName').html(options);
+                        if (preselectedServiceId && !category) {
+                            $('#serviceName').val(preselectedServiceId).trigger('change');
+                        }
+                    }
+                });
+            }
+
+            function loadStaff() {
+                $.ajax({
+                    url: '/backend/api/team.php',
+                    type: 'GET',
+                    data: { gender: selectedTheme },
+                    dataType: 'json',
+                    success: function(data) {
+                        let options = '<option value="">-- Any Staff --</option>';
+                        data.forEach(s => options += `<option value="${s.id}">${escHtml(s.full_name || 'Staff Member')}${s.specialization ? ' - ' + escHtml(s.specialization) : ''}</option>`);
+                        $('#preferredStaff').html(options);
+                    }
+                });
+            }
+
+            loadCategories();
+            loadServices();
+            loadStaff();
+
+            $('#serviceCategory').change(function() { loadServices($(this).val()); });
+            $('#serviceName').change(function() {
+                const price = $(this).find(':selected').data('price') || 0;
+                $('#servicePrice').val(price);
+                calculateTotal();
+                updateSummary();
+            });
+            $('#discount').on('keyup change', function() { calculateTotal(); updateSummary(); });
+
+            function calculateTotal() {
+                const price = parseFloat($('#servicePrice').val()) || 0;
+                const discount = parseFloat($('#discount').val()) || 0;
+                $('#totalAmount').val((price - (price * discount / 100)).toFixed(2));
+            }
+
+            $('.status-option').click(function() {
+                $('.status-option').removeClass('active');
+                $(this).addClass('active');
+                $('#appointmentStatus').val($(this).data('status'));
+                updateSummary();
+            });
+
+            $('.payment-status-option').click(function() {
+                $('.payment-status-option').removeClass('active');
+                $(this).addClass('active');
+                $('#paymentStatus').val($(this).data('status'));
+                updateSummary();
+            });
+
+            function updateSummary() {
+                $('#summaryCustomer').text($('#customerName').val() || '-');
+                $('#summaryService').text($('#serviceName option:selected').text() || '-');
+                $('#summaryStaff').text($('#preferredStaff option:selected').text() || '-');
+                $('#summaryDateTime').text(($('#appointmentDate').val() || '-') + ' ' + ($('#appointmentTime option:selected').text() || '-'));
+                const status = $('#appointmentStatus').val() || 'pending';
+                $('#summaryStatus').text(status.charAt(0).toUpperCase() + status.slice(1));
+                $('#summaryPayment').text($('#paymentMethod option:selected').text() || '-');
+                const pStatus = $('#paymentStatus').val() || 'unpaid';
+                $('#summaryPaymentStatus').text(pStatus.charAt(0).toUpperCase() + pStatus.slice(1));
+                $('#summaryTotal').text('Rs. ' + ($('#totalAmount').val() || '0.00'));
+            }
+
+            $('#customerName, #appointmentDate, #appointmentTime, #paymentMethod, #preferredStaff').on('change keyup', updateSummary);
+
+            $('#bookingForm').submit(function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAppToast('Please login to book an appointment', 'warning');
+                    setTimeout(() => { window.location.href = 'login.php'; }, 800);
+                    return;
+                }
+                const data = {
+                    customer_name: $('#customerName').val(),
+                    mobile: $('#mobileNumber').val(),
+                    email: $('#emailAddress').val(),
+                    gender: $('#gender').val(),
+                    dob: $('#dob').val(),
+                    date: $('#appointmentDate').val(),
+                    time: $('#appointmentTime').val(),
+                    service_id: $('#serviceName').val(),
+                    staff_id: $('#preferredStaff').val(),
+                    status: $('#appointmentStatus').val(),
+                    price: $('#servicePrice').val(),
+                    discount: $('#discount').val(),
+                    total: $('#totalAmount').val(),
+                    payment_method: $('#paymentMethod').val(),
+                    payment_status: $('#paymentStatus').val(),
+                    notes: $('#notes').val(),
+                    source: $('#bookingSource').val()
+                };
+
+                $.ajax({
+                    url: '/backend/api/book-appointment.php',
+                    type: 'POST',
+                    data: data,
+                    success: function(response) {
+                        const res = typeof response === 'string' ? JSON.parse(response) : response;
+                        if (res.message) {
+                            showAppToast(res.message, 'success');
+                            $('#bookingForm')[0].reset();
+                            calculateTotal();
+                            updateSummary();
+                        } else {
+                            showAppToast(res.error || 'Something went wrong', 'danger');
+                        }
+                    },
+                    error: function(xhr) {
+                        let res = xhr.responseJSON || {};
+                        if (!res.error && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText); } catch (e) {}
+                        }
+                        if (xhr.status === 401) {
+                            showAppToast(res.error || 'Please login to book an appointment', 'warning');
+                            setTimeout(() => { window.location.href = 'login.php'; }, 800);
+                        } else {
+                            showAppToast(res.error || 'Could not complete booking. Please check your inputs.', 'danger');
+                        }
+                    }
+                });
+            });
+
+            $('#bookingForm').on('reset', function() {
+                setTimeout(function() {
+                    $('.status-option').removeClass('active');
+                    $('.status-option[data-status="pending"]').addClass('active');
+                    $('#appointmentStatus').val('pending');
+                    $('.payment-status-option').removeClass('active');
+                    $('.payment-status-option[data-status="unpaid"]').addClass('active');
+                    $('#paymentStatus').val('unpaid');
+                    $('#servicePrice').val('');
+                    calculateTotal();
+                    updateSummary();
+                }, 0);
+            });
+
+            calculateTotal();
+            updateSummary();
+        });
+    </script>
+</body>
+</html>

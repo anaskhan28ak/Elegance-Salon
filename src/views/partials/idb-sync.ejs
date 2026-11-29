@@ -1,0 +1,104 @@
+<script>
+(function() {
+  if (!('indexedDB' in window)) return;
+
+  var DB_NAME = 'elegance_salon_idb';
+  var STORE_NAME = 'state';
+
+  function openDb() {
+    return new Promise(function(resolve, reject) {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function idbGet(key) {
+    return openDb().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readonly');
+        var req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { reject(req.error); };
+      });
+    });
+  }
+
+  function idbPut(record) {
+    return openDb().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readwrite');
+        var req = tx.objectStore(STORE_NAME).put(record);
+        req.onsuccess = function() { resolve(); };
+        req.onerror = function() { reject(req.error); };
+      });
+    });
+  }
+
+  var syncInFlight = false;
+  function syncIndexedDb(forceSave) {
+    if (syncInFlight) return Promise.resolve();
+    syncInFlight = true;
+    return fetch('/api/db/snapshot', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(snapshot) {
+        if (!snapshot || !snapshot.collections) return;
+        return idbGet('snapshot').then(function(saved) {
+          var hydrateKey = 'idb_hydrated_' + snapshot.instanceId;
+          if (
+            !forceSave &&
+            !snapshot.mysqlActive &&
+            snapshot.revision === 0 &&
+            saved &&
+            saved.collections &&
+            !sessionStorage.getItem(hydrateKey)
+          ) {
+            sessionStorage.setItem(hydrateKey, '1');
+            return fetch('/api/db/hydrate', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ collections: saved.collections })
+            })
+              .then(function(hr) { return hr.ok ? hr.json() : null; })
+              .then(function(hres) {
+                if (hres && hres.hydrated) {
+                  window.location.reload();
+                }
+              });
+          }
+          return idbPut({
+            key: 'snapshot',
+            updatedAt: Date.now(),
+            revision: snapshot.revision,
+            collections: snapshot.collections
+          });
+        });
+      })
+      .catch(function() {})
+      .finally(function() { syncInFlight = false; });
+  }
+
+  window.syncEleganceIndexedDB = syncIndexedDb;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { syncIndexedDb(false); });
+  } else {
+    syncIndexedDb(false);
+  }
+
+  if (window.jQuery) {
+    window.jQuery(document).ajaxComplete(function(_e, _xhr, settings) {
+      if (settings && settings.type && settings.type.toUpperCase() === 'POST' && String(settings.url || '').indexOf('/api/db/') === -1) {
+        setTimeout(function() { syncIndexedDb(true); }, 200);
+      }
+    });
+  }
+})();
+</script>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Panel - Elegance Salon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b8b;
+            --primary-dark: #e8436e;
+            --primary-light: #ffd4dc;
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 70px;
+            --header-height: 70px;
+            --bg-main: #f0f2f5;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            overflow-x: hidden;
+        }
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f0f1f 100%);
+            color: white; padding: 0; z-index: 1050; transition: var(--transition);
+            overflow-y: auto; overflow-x: hidden; box-shadow: 4px 0 30px rgba(0,0,0,0.15);
+        }
+        .sidebar .brand {
+            padding: 20px 24px 18px; border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .sidebar .brand h4 {
+            font-weight: 800; font-size: 20px; margin: 0; color: var(--primary);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar .brand small {
+            color: rgba(255,255,255,0.35); font-size: 10px; font-weight: 400;
+            letter-spacing: 1px; text-transform: uppercase; display: block; margin-top: 2px;
+        }
+        .sidebar .nav-section {
+            padding: 16px 20px 8px; font-size: 10px; text-transform: uppercase;
+            letter-spacing: 1.5px; color: rgba(255,255,255,0.25); font-weight: 600;
+        }
+        .sidebar .nav-item { padding: 0 12px; margin-bottom: 2px; }
+        .sidebar .nav-item a {
+            color: rgba(255,255,255,0.55); text-decoration: none; display: flex; align-items: center;
+            padding: 10px 14px; border-radius: 12px; transition: var(--transition);
+            font-size: 14px; font-weight: 500; gap: 12px; position: relative;
+        }
+        .sidebar .nav-item a:hover { background: rgba(255,255,255,0.07); color: white; }
+        .sidebar .nav-item a.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; box-shadow: 0 4px 20px rgba(255,107,139,0.3);
+        }
+        .sidebar .nav-item a i { width: 22px; font-size: 18px; text-align: center; flex-shrink: 0; }
+        .sidebar .nav-item a .badge {
+            margin-left: auto; background: rgba(255,255,255,0.15); color: white;
+            font-size: 10px; padding: 2px 10px; border-radius: 20px; font-weight: 600;
+        }
+        .sidebar .nav-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 12px 24px; }
+        .sidebar .user-card {
+            padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 10px; display: flex; align-items: center; gap: 12px;
+            position: sticky; bottom: 0; background: rgba(26,26,46,0.95); backdrop-filter: blur(10px);
+        }
+        .sidebar .user-card img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.15); }
+        .sidebar .user-card .info { flex: 1; min-width: 0; }
+        .sidebar .user-card .info .name { font-size: 14px; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar .user-card .info .role { font-size: 11px; color: rgba(255,255,255,0.4); }
+        .sidebar .user-card .logout-btn { color: rgba(255,255,255,0.3); font-size: 18px; transition: var(--transition); padding: 6px; }
+        .sidebar .user-card .logout-btn:hover { color: #ff6b8b; }
+        .sidebar-toggle {
+            display: none; position: fixed; top: 14px; left: 14px; z-index: 1060;
+            background: white; border: none; width: 44px; height: 44px; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1); font-size: 20px; color: #333; cursor: pointer;
+        }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1040; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { display: block; }
+        .main-content { margin-left: var(--sidebar-width); padding: 20px 25px 40px; min-height: 100vh; transition: var(--transition); }
+        .top-bar {
+            background: white; border-radius: 16px; padding: 16px 24px; margin-bottom: 25px;
+            box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .top-bar .page-title h4 { font-weight: 700; font-size: 20px; margin: 0; color: #1a1a2e; }
+        .top-bar .page-title small { color: #999; font-size: 13px; }
+        .top-bar .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .top-bar .actions .btn-icon { width: 40px; height: 40px; border-radius: 12px; border: none; background: #f5f5f5; color: #666; font-size: 18px; }
+        .stat-card { background: white; border-radius: 16px; padding: 20px 22px; box-shadow: var(--card-shadow); transition: var(--transition); border: 1px solid rgba(0,0,0,0.03); height: 100%; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+        .stat-card .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .stat-card .icon.pink { background: #fce4ec; color: #e8436e; }
+        .stat-card .icon.blue { background: #e3f2fd; color: #1976d2; }
+        .stat-card .icon.green { background: #e8f5e9; color: #388e3c; }
+        .stat-card .icon.orange { background: #fff3e0; color: #f57c00; }
+        .stat-card .number { font-size: 26px; font-weight: 700; color: #1a1a2e; margin: 4px 0 0; line-height: 1.2; }
+        .stat-card .label { color: #999; font-size: 13px; font-weight: 500; }
+        .stat-card .trend { font-size: 12px; font-weight: 600; }
+        .stat-card .trend.up { color: #388e3c; }
+        .card-custom { background: white; border-radius: 16px; border: none; box-shadow: var(--card-shadow); overflow: hidden; margin-bottom: 24px; }
+        .card-custom .card-header { background: transparent; border-bottom: 1px solid #f0f0f0; padding: 16px 22px; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .card-custom .card-body { padding: 20px 22px; }
+        .table-responsive-custom { width: 100%; max-width: 100%; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-custom { width: 100%; margin: 0; font-size: 14px; }
+        .table-custom th { font-weight: 600; color: #666; border-bottom: 2px solid #f0f0f0; padding: 12px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .table-custom td { padding: 11px 14px; vertical-align: middle; border-bottom: 1px solid #f5f5f5; }
+        .table-custom tr:hover { background: #fafafa; }
+        .badge-status { padding: 4px 14px; border-radius: 50px; font-weight: 500; font-size: 11px; white-space: nowrap; }
+        .badge-status.completed, .badge-status.paid { background: #e8f5e9; color: #2e7d32; }
+        .badge-status.confirmed { background: #e3f2fd; color: #1565c0; }
+        .badge-status.pending, .badge-status.partial { background: #fff3e0; color: #e65100; }
+        .badge-status.cancelled, .badge-status.unpaid { background: #fce4ec; color: #c62828; }
+        .btn-pink { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: none; color: white; border-radius: 50px; padding: 8px 22px; font-weight: 600; font-size: 14px; transition: var(--transition); }
+        .btn-pink:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(255,107,139,0.4); color: white; }
+        .btn-outline-pink { border: 2px solid var(--primary); color: var(--primary); background: transparent; border-radius: 50px; padding: 6px 18px; font-weight: 500; font-size: 13px; }
+        .btn-outline-pink:hover { background: var(--primary); color: white; }
+        .bg-pink { background: var(--primary); }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); width: 280px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 14px; }
+            .top-bar { padding: 14px 16px 14px 68px; }
+            .table-custom th, .table-custom td { padding: 10px 10px; font-size: 13px; }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; top: 20px; left: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+<div class="sidebar" id="sidebar">
+    <div class="brand">
+        <div>
+            <h4><i class="bi bi-flower2"></i> Elegance</h4>
+            <small>Salon Management</small>
+        </div>
+        <button class="d-md-none btn btn-sm text-white-50" onclick="closeSidebar()" style="background:transparent;border:none;font-size:20px;"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="nav-section">Main</div>
+    <div class="nav-item"><a href="index.php" class="<%= current_page === 'index.php' ? 'active' : '' %>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></div>
+    <div class="nav-item"><a href="services.php" class="<%= current_page === 'services.php' ? 'active' : '' %>"><i class="bi bi-scissors"></i> Services</a></div>
+    <div class="nav-item"><a href="gallery.php" class="<%= current_page === 'gallery.php' ? 'active' : '' %>"><i class="bi bi-images"></i> Gallery</a></div>
+    <div class="nav-item">
+        <a href="appointments.php" class="<%= current_page === 'appointments.php' ? 'active' : '' %>">
+            <i class="bi bi-calendar3"></i> Appointments
+            <% if (pendingCount > 0) { %><span class="badge"><%= pendingCount %></span><% } %>
+        </a>
+    </div>
+    <div class="nav-item"><a href="users.php" class="<%= current_page === 'users.php' ? 'active' : '' %>"><i class="bi bi-people"></i> Users</a></div>
+    <div class="nav-item"><a href="staff.php" class="<%= current_page === 'staff.php' ? 'active' : '' %>"><i class="bi bi-person-badge"></i> Staff</a></div>
+    <div class="nav-divider"></div>
+    <div class="nav-section">Business</div>
+    <div class="nav-item"><a href="payments.php" class="<%= current_page === 'payments.php' ? 'active' : '' %>"><i class="bi bi-wallet2"></i> Payments</a></div>
+    <div class="nav-item">
+        <a href="inventory.php" class="<%= current_page === 'inventory.php' ? 'active' : '' %>">
+            <i class="bi bi-box"></i> Inventory
+            <% if (lowStockCount > 0) { %><span class="badge" style="background:#ff6b8b;"><%= lowStockCount %></span><% } %>
+        </a>
+    </div>
+    <div class="nav-item"><a href="Feedback.php" class="<%= current_page === 'Feedback.php' ? 'active' : '' %>"><i class="bi bi-star"></i> Feedback</a></div>
+    <div class="nav-item">
+        <a href="membership.php" class="<%= current_page === 'membership.php' ? 'active' : '' %>">
+            <i class="bi bi-gem"></i> Membership
+            <% if (pendingMembership > 0) { %><span class="badge"><%= pendingMembership %></span><% } %>
+        </a>
+    </div>
+    <div class="nav-item"><a href="ai-studio.php" class="<%= current_page === 'ai-studio.php' ? 'active' : '' %>"><i class="bi bi-stars"></i> AI Studio</a></div>
+    <div class="nav-divider"></div>
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item"><a href="reports.php" class="<%= current_page === 'reports.php' ? 'active' : '' %>"><i class="bi bi-graph-up"></i> Reports</a></div>
+    <div class="nav-item"><a href="settings.php" class="<%= current_page === 'settings.php' ? 'active' : '' %>"><i class="bi bi-gear"></i> Settings</a></div>
+    <div class="user-card">
+        <img src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(user_name || 'Admin') %>&background=ff6b8b&color=fff&size=40&bold=true" referrerpolicy="no-referrer" onerror="window.onAdminImgErr(this, '<%= (user_name || 'Admin').replace(/'/g, '') %>')" alt="Admin">
+        <div class="info">
+            <div class="name"><%= user_name %></div>
+            <div class="role">Administrator</div>
+        </div>
+        <a href="../pages/logout.php" class="logout-btn" title="Logout"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+</div>
+<div class="main-content" id="mainContent">
+<script>
+window.onAdminImgErr = function(img, label) {
+    if (!img || img.dataset.fallbackApplied === '1') return;
+    img.dataset.fallbackApplied = '1';
+    var text = String(label || img.alt || 'Elegance').replace(/[<>&"']/g, '').slice(0, 20);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120">' +
+        '<rect width="160" height="120" fill="#fce4ec"/><text x="80" y="65" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#e8436e">' + text + '</text></svg>';
+    img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+};
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+}
+window.addEventListener('resize', function() { if (window.innerWidth >= 992) closeSidebar(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+(function() {
+    var serverToken = '<%= typeof auth_token !== "undefined" ? auth_token : "" %>';
+    try {
+        if (serverToken) sessionStorage.setItem('elegance_auth_token', serverToken);
+        else serverToken = sessionStorage.getItem('elegance_auth_token') || '';
+    } catch (e) {}
+    window.__eleganceAuthToken = serverToken;
+    if (!serverToken) return;
+
+    var origFetch = window.fetch;
+    if (origFetch) {
+        window.fetch = function(input, init) {
+            var opts = init ? Object.assign({}, init) : {};
+            var headers = new Headers(opts.headers || {});
+            if (!headers.has('X-Auth-Token')) headers.set('X-Auth-Token', serverToken);
+            opts.headers = headers;
+            return origFetch.call(window, input, opts);
+        };
+    }
+
+    document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#' || href.indexOf('http') === 0 || href.indexOf('logout.php') !== -1) return;
+        if (href.indexOf('.php') !== -1 && href.indexOf('_auth=') === -1) {
+            a.setAttribute('href', href + (href.indexOf('?') === -1 ? '?' : '&') + '_auth=' + encodeURIComponent(serverToken));
+        }
+    }, true);
+
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (!form || !form.tagName || form.tagName !== 'FORM') return;
+        var action = form.getAttribute('action') || window.location.pathname;
+        if (action.indexOf('_auth=') === -1) {
+            form.setAttribute('action', action + (action.indexOf('?') === -1 ? '?' : '&') + '_auth=' + encodeURIComponent(serverToken));
+        }
+    }, true);
+})();
+</script>
